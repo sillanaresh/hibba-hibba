@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <path fill="#d5ebe9" d="M0 0h512v512H0z"/>
+  <circle cx="404" cy="104" r="50" fill="#ffc93c" stroke="#fff" stroke-width="16"/>
+  <path fill="#b4d6a6" d="M0 350c90-50 180-40 262-14s170 20 250-20v196H0z"/>
+  <path d="M250 300c10 60 2 110 0 180" fill="none" stroke="#33835a" stroke-width="22" stroke-linecap="round"/>
+  <path fill="#33835a" d="M256 420c20-46 66-56 104-38-22 40-62 58-104 38z"/>
+  <g stroke-linejoin="round">
+    <g id="petals" fill="#fff" stroke="#fff" stroke-width="62">
+      <circle cx="250" cy="138" r="46"/><circle cx="331" cy="197" r="46"/><circle cx="300" cy="292" r="46"/><circle cx="200" cy="292" r="46"/><circle cx="169" cy="197" r="46"/><circle cx="250" cy="224" r="60"/>
+    </g>
+    <g fill="#ff6f91" stroke="#25283d" stroke-width="13">
+      <circle cx="250" cy="138" r="46"/><circle cx="331" cy="197" r="46"/><circle cx="300" cy="292" r="46"/><circle cx="200" cy="292" r="46"/><circle cx="169" cy="197" r="46"/>
+      <circle cx="250" cy="224" r="45" fill="#ffd45e"/>
+    </g>
+  </g>
+  <path fill="#8cc18a" d="M0 452c110-34 210-26 300-8s150 10 212-10v78H0z"/>
+</svg>
