@@ -1,25 +1,21 @@
 {
   "name": "Fun Garden",
   "short_name": "Fun Garden",
-  "description": "A shared wall for tiny doodles from your people.",
+  "description": "Draw something small, and it joins a paper garden that everyone shares.",
+  "start_url": "/",
   "icons": [
     {
-      "src": "assets/favicon-64.png",
-      "sizes": "64x64",
-      "type": "image/png"
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     },
     {
-      "src": "assets/apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png"
-    },
-    {
-      "src": "assets/fun-garden-icon.png",
-      "sizes": "1254x1254",
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
       "type": "image/png"
     }
   ],
-  "theme_color": "#ff6f91",
-  "background_color": "#fffdf8",
+  "theme_color": "#d5ebe9",
+  "background_color": "#d5ebe9",
   "display": "standalone"
 }

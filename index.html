@@ -1,173 +1,137 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-time="day">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fun Garden</title>
-    <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Fun Garden: draw something and watch it grow</title>
+    <meta name="description" content="Draw a flower, a cat, a dog, a duck or a fish. It joins a paper garden that everyone shares. There is no account.">
+    <link rel="canonical" href="https://garden.nareshsilla.com/">
+    <meta property="og:title" content="Fun Garden">
+    <meta property="og:description" content="Draw a flower, a cat, a dog, a duck or a fish. It joins a paper garden that everyone shares.">
+    <meta property="og:image" content="https://garden.nareshsilla.com/assets/share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://garden.nareshsilla.com/">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#d5ebe9">
+    <script>
+        // Before anything is painted: the light the visitor chose, or night after seven in the evening.
+        (() => {
+            let time;
+            try { time = localStorage.getItem('garden:time'); } catch {}
+            const hour = new Date().getHours();
+            document.documentElement.dataset.time = time || (hour >= 19 || hour < 6 ? 'night' : 'day');
+        })();
+    </script>
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-    <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/icon.svg">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
+    <link rel="preload" href="assets/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="garden.json" as="fetch" crossorigin>
+    <link rel="modulepreload" href="app.js">
+    <link rel="modulepreload" href="scene.js">
+    <link rel="modulepreload" href="cutout.js">
+    <link rel="modulepreload" href="pad.js">
+    <link rel="modulepreload" href="wall.js">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <!-- Fixed Icons - Top Right -->
-    <button id="soundToggle" class="sound-toggle" title="Toggle Sound">🔊</button>
-    <button id="settingsBtn" class="settings-icon" title="Admin Settings">⚙️</button>
-
-    <div class="container">
-        <header>
-            <div class="header-left">
-                <h1><img class="brand-icon" src="assets/fun-garden-icon.png" alt=""> Fun Garden</h1>
-                <p class="subtitle">Draw something cute and add it to our garden!</p>
+    <main id="garden">
+        <header class="sky">
+            <button id="light" type="button" aria-label="Make it night" aria-pressed="false"><i></i></button>
+            <button id="sound" type="button" aria-label="Turn the breeze on" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 9h10a2.8 2.8 0 1 0-2.6-3.8M3 13h15a2.8 2.8 0 1 1-2.6 3.8M3 17h7a2.3 2.3 0 1 1-2 3.4"/></svg>
+            </button>
+            <svg class="cloud cloud-1" viewBox="0 0 200 80" aria-hidden="true"><path d="M24 78a22 22 0 0 1-2-44 34 34 0 0 1 60-16 30 30 0 0 1 52 14 24 24 0 0 1 36 18 14 14 0 0 1 6 28Z"/></svg>
+            <svg class="cloud cloud-2" viewBox="0 0 200 80" aria-hidden="true"><path d="M20 78a18 18 0 0 1 0-36 28 28 0 0 1 48-20 36 36 0 0 1 66 8 25 25 0 0 1 42 20 14 14 0 0 1 2 28Z"/></svg>
+            <svg class="cloud cloud-3" viewBox="0 0 200 80" aria-hidden="true"><path d="M24 78a22 22 0 0 1-2-44 34 34 0 0 1 60-16 30 30 0 0 1 52 14 24 24 0 0 1 36 18 14 14 0 0 1 6 28Z"/></svg>
+            <div class="stars" aria-hidden="true"></div>
+            <div class="welcome">
+                <h1 aria-label="Fun Garden"><span aria-hidden="true"><b>F</b><b>u</b><b>n</b></span> <span aria-hidden="true"><b>G</b><b>a</b><b>r</b><b>d</b><b>e</b><b>n</b></span></h1>
+                <p>Draw something small, and it joins a garden that everyone shares.</p>
+                <button type="button" class="button is-main" data-draw>Draw something</button>
+                <p id="count" aria-live="polite">&nbsp;</p>
             </div>
-            <div class="category-buttons" id="categoryButtons" aria-label="Drawing categories">
-                <button class="category-btn" data-category="cat" type="button" title="Draw cat" aria-label="Draw cat">
-                    <span class="emoji">🐱</span>
-                </button>
-                <button class="category-btn" data-category="dog" type="button" title="Draw dog" aria-label="Draw dog">
-                    <span class="emoji">🐶</span>
-                </button>
-                <button class="category-btn" data-category="flower" type="button" title="Draw flower" aria-label="Draw flower">
-                    <span class="emoji">🌸</span>
-                </button>
-                <button class="category-btn" data-category="fish" type="button" title="Draw fish" aria-label="Draw fish">
-                    <span class="emoji">🐟</span>
-                </button>
-                <button class="category-btn" data-category="duck" type="button" title="Draw duck" aria-label="Draw duck">
-                    <span class="emoji">🦆</span>
-                </button>
-            </div>
+            <svg class="far far-1" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 202V92C120 40 230 38 340 84S560 150 700 92 960 10 1200 78V202Z"/></svg>
+            <svg class="far far-2" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 202V128C150 150 260 60 420 74S700 160 860 118 1080 70 1200 108V202Z"/></svg>
         </header>
-
-        <div class="garden">
-            <div class="garden-heading">
-                <div>
-                    <h2>Our Garden</h2>
-                    <p id="gardenStatus" class="garden-status">Connecting to the wall...</p>
-                </div>
-                <div class="wall-tools">
-                    <div class="theme-switcher" aria-label="Garden theme">
-                        <button class="theme-btn active" type="button" data-theme="morning" title="Morning garden" aria-label="Morning garden">☀️</button>
-                        <button class="theme-btn" type="button" data-theme="moon" title="Moon garden" aria-label="Moon garden">🌙</button>
-                        <button class="theme-btn" type="button" data-theme="picnic" title="Picnic garden" aria-label="Picnic garden">🧺</button>
-                    </div>
-                    <div id="filterBar" class="filter-bar" aria-label="Filter drawings"></div>
-                    <button id="refreshWall" class="icon-btn" type="button" title="Refresh wall" aria-label="Refresh wall">↻</button>
-                </div>
+        <section id="meadow" aria-label="The meadow, with flowers"></section>
+        <section id="lawn" aria-label="The lawn, with cats and dogs"></section>
+        <section id="pond" aria-label="The pond, with ducks"></section>
+        <section id="deep" aria-label="Under the water, with fish"><div class="bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></section>
+        <footer>
+            <svg class="bottom" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 92V46C140 20 300 24 470 44S840 74 960 48 1120 22 1200 36V92Z"/></svg>
+            <div>
+                <p>You reached the bottom of the pond.</p>
+                <button type="button" class="button" data-draw data-kind="fish">Draw a fish</button>
+                <p class="small">Anyone can draw here, and there is no account. See something unkind? Open it and press Hide.</p>
+                <p class="small"><a href="https://nareshsilla.com/projects/garden">Made by Naresh Silla</a></p>
             </div>
-            <div id="gardenGrid" class="garden-grid">
+        </footer>
+    </main>
+
+    <button type="button" class="button is-main floating" data-draw>Draw something</button>
+
+    <dialog id="studio" aria-labelledby="studio-title">
+        <div class="panel">
+            <div class="panel-head">
+                <div><h2 id="studio-title">Draw a flower</h2><p id="hint"></p></div>
+                <button type="button" class="close" data-close aria-label="Close"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            </div>
+            <div id="kinds" role="radiogroup" aria-label="What to draw">
+                <button type="button" role="radio" data-kind="flower" data-face="Jt872CBIolkML9trTFOC"><span class="face"></span>Flower</button>
+                <button type="button" role="radio" data-kind="cat" data-face="0Ka9MuICUy2pXtyjmZor"><span class="face"></span>Cat</button>
+                <button type="button" role="radio" data-kind="dog" data-face="DkJazGbvWAqnwZO3Q8So"><span class="face"></span>Dog</button>
+                <button type="button" role="radio" data-kind="duck" data-face="OYzZwlcz8fbH0hli4Pfy"><span class="face"></span>Duck</button>
+                <button type="button" role="radio" data-kind="fish" data-face="jDh81Wv6VrXumzRIA5rY"><span class="face"></span>Fish</button>
+            </div>
+            <div class="paper"><canvas id="pad" aria-label="Drawing paper"></canvas><p id="empty">Draw here with a finger or the mouse</p></div>
+            <fieldset id="colors" aria-label="Colour">
+                <label style="--c:#25283d"><input type="radio" name="color" value="#25283d" checked aria-label="Ink"></label>
+                <label style="--c:#ff6f91"><input type="radio" name="color" value="#ff6f91" aria-label="Pink"></label>
+                <label style="--c:#f0563f"><input type="radio" name="color" value="#f0563f" aria-label="Red"></label>
+                <label style="--c:#ffa24c"><input type="radio" name="color" value="#ffa24c" aria-label="Orange"></label>
+                <label style="--c:#f7cc3d"><input type="radio" name="color" value="#f7cc3d" aria-label="Yellow"></label>
+                <label style="--c:#4fae6a"><input type="radio" name="color" value="#4fae6a" aria-label="Green"></label>
+                <label style="--c:#4d8fe0"><input type="radio" name="color" value="#4d8fe0" aria-label="Blue"></label>
+                <label style="--c:#9268d6"><input type="radio" name="color" value="#9268d6" aria-label="Purple"></label>
+                <label style="--c:#9a6a45"><input type="radio" name="color" value="#9a6a45" aria-label="Brown"></label>
+                <label class="is-rainbow"><input type="radio" name="color" value="rainbow" aria-label="Rainbow"></label>
+                <label class="is-eraser"><input type="radio" name="color" value="eraser" aria-label="Eraser"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m4 15 9.5-9.5a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L12 19H7.5ZM9.5 9.5l6 6"/></svg></label>
+            </fieldset>
+            <div class="tools">
+                <fieldset id="sizes" aria-label="Thickness">
+                    <label><input type="radio" name="size" value="6" aria-label="Thin"><i style="--d:6px"></i></label>
+                    <label><input type="radio" name="size" value="12" checked aria-label="Medium"><i style="--d:12px"></i></label>
+                    <label><input type="radio" name="size" value="26" aria-label="Thick"><i style="--d:20px"></i></label>
+                </fieldset>
+                <button type="button" id="undo" class="text-button">Undo</button>
+                <button type="button" id="clear" class="text-button">Start over</button>
+            </div>
+            <p id="problem" role="alert"></p>
+            <button type="button" id="plant" class="button is-main is-wide">Put it in the garden</button>
+        </div>
+    </dialog>
+
+    <dialog id="card" aria-labelledby="card-title">
+        <div class="panel">
+            <div class="panel-head">
+                <div><h2 id="card-title">A flower</h2><p id="card-date"></p></div>
+                <button type="button" class="close" data-close aria-label="Close"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            </div>
+            <div id="picture"></div>
+            <div class="card-actions">
+                <button type="button" id="heart" class="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20.5C5 15.6 2.8 12 2.8 8.6A4.9 4.9 0 0 1 12 6.2a4.9 4.9 0 0 1 9.2 2.4c0 3.4-2.2 7-9.2 11.9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="heart-count"></span></button>
+                <button type="button" id="save" class="button">Save sticker</button>
+                <button type="button" id="share" class="button">Share</button>
+                <button type="button" id="hide" class="text-button">Hide</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <!-- Drawing Modal -->
-    <div id="drawingModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Draw your <span id="currentCategory"></span> <span id="categoryEmoji"></span></h3>
-                <button class="close-btn" id="closeModal">&times;</button>
-            </div>
-
-            <div class="drawing-area">
-                <div class="color-palette">
-                    <button class="color-btn swatch-ink active" data-color="ink" title="Black"></button>
-                    <button class="color-btn swatch-berry" data-color="berry" title="Pink"></button>
-                    <button class="color-btn swatch-mint" data-color="mint" title="Mint"></button>
-                    <button class="color-btn swatch-peach" data-color="peach" title="Peach"></button>
-                    <button class="color-btn swatch-sky" data-color="sky" title="Sky Blue"></button>
-                    <button class="eraser-btn" data-color="eraser" title="Eraser">⌫</button>
-                </div>
-                <div class="canvas-container">
-                    <canvas id="drawingCanvas" width="200" height="200"></canvas>
-                </div>
-            </div>
-
-            <div class="draw-tools" aria-label="Drawing tools">
-                <div class="brush-sizes" aria-label="Brush size">
-                    <button class="tool-btn brush-btn active" type="button" data-size="3" title="Tiny brush">•</button>
-                    <button class="tool-btn brush-btn" type="button" data-size="6" title="Soft brush">●</button>
-                    <button class="tool-btn brush-btn" type="button" data-size="10" title="Chunky brush">⬤</button>
-                </div>
-                <button id="rainbowMode" class="tool-btn" type="button" aria-pressed="false" title="Rainbow brush">🌈</button>
-                <button id="sparkleMode" class="tool-btn" type="button" aria-pressed="false" title="Sparkle brush">✨</button>
-                <button id="undoCanvas" class="tool-btn" type="button" title="Undo">↶</button>
-                <span id="toolHint" class="tool-hint">Pick a color, or turn on Rainbow/Sparkle while drawing</span>
-            </div>
-
-            <div class="modal-actions">
-                <button id="clearCanvas" class="btn-secondary">Clear</button>
-                <button id="submitDrawing" class="btn-primary">Add to Garden 🌱</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Settings Modal -->
-    <div id="settingsModal" class="modal">
-        <div class="modal-content settings-content">
-            <div class="modal-header">
-                    <h3>Admin Settings</h3>
-                <button class="close-btn" id="closeSettings">&times;</button>
-            </div>
-
-            <div class="settings-body">
-                <!-- Add Emoji -->
-                <div class="settings-section">
-                    <h4>Add New Emoji Category</h4>
-                    <button id="addEmojiBtn" class="btn-primary">Pick Emoji</button>
-                    <div id="emojiPickerContainer"></div>
-                </div>
-
-                <!-- Remove Emoji -->
-                <div class="settings-section">
-                    <h4>Remove Emoji Category</h4>
-                    <div id="emojiList" class="emoji-list">
-                        <!-- Current emojis will appear here -->
-                    </div>
-                </div>
-
-                <!-- Clear Garden -->
-                <div class="settings-section">
-                    <h4>Clear Entire Garden</h4>
-                    <button id="clearGardenBtn" class="btn-danger">Delete All Drawings</button>
-                </div>
-
-                <div class="settings-section">
-                    <h4>Backup</h4>
-                    <button id="exportGardenBtn" class="btn-secondary">Export Garden Backup</button>
-                </div>
-
-                <!-- Remove Last N -->
-                <div class="settings-section">
-                    <h4>Remove Latest Drawings</h4>
-                    <div class="number-action">
-                        <input type="number" id="removeLastN" min="1" placeholder="Enter number">
-                        <button id="removeLastNBtn" class="btn-secondary">Remove</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="settings-footer">
-                <button id="closeSettingsBtn" class="btn-primary">Close Settings</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="previewModal" class="modal">
-        <div class="modal-content preview-content">
-            <div class="modal-header">
-                <h3><span id="previewEmoji">🌱</span> Garden sticker</h3>
-                <button class="close-btn" id="closePreview">&times;</button>
-            </div>
-            <figure class="preview-frame">
-                <img id="previewImage" alt="Large garden drawing">
-                <figcaption id="previewCaption">A tiny drawing from the garden.</figcaption>
-            </figure>
-            <button id="downloadSticker" class="btn-primary download-sticker" type="button">Download Sticker</button>
-        </div>
-    </div>
-
+    <p id="tell" role="status"></p>
     <script type="module" src="app.js"></script>
 </body>
 </html>

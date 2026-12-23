@@ -1,28 +1,35 @@
 rules_version = '2';
 
+// Anyone may look, add a drawing, like one, or hide one. Nobody can change or delete a drawing from the page:
+// that is done in the Firebase console, by the owner.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /drawings/{drawingId} {
       allow read: if true;
-      allow create: if isDrawing();
-      allow update: if onlyReactionChanged();
-      allow delete: if true;
+      allow create: if isDrawing(request.resource.data);
+      allow update: if oneMore('reactions') || oneMore('flags');
+      allow delete: if false;
     }
   }
 
-  function isDrawing() {
-    return request.resource.data.keys().hasAll(['category', 'imageData'])
-      && request.resource.data.category is string
-      && request.resource.data.category.size() > 0
-      && request.resource.data.category.size() <= 40
-      && request.resource.data.imageData is string
-      && request.resource.data.imageData.matches('^data:image/png;base64,.*')
-      && (!('reactions' in request.resource.data) || request.resource.data.reactions is int);
+  function isDrawing(drawing) {
+    return drawing.keys().hasAll(['category', 'imageData', 'reactions', 'timestamp', 'createdAt'])
+      && drawing.keys().hasOnly(['category', 'categoryEmoji', 'imageData', 'reactions', 'timestamp', 'createdAt'])
+      && drawing.category in ['flower', 'cat', 'dog', 'duck', 'fish']
+      && (!('categoryEmoji' in drawing) || (drawing.categoryEmoji is string && drawing.categoryEmoji.size() <= 8))
+      && drawing.imageData is string
+      && drawing.imageData.size() < 400000
+      && drawing.imageData.matches('data:image/png;base64,[A-Za-z0-9+/]+=*')
+      && drawing.reactions == 0
+      && drawing.timestamp is string
+      && drawing.timestamp.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z')
+      && drawing.timestamp[0:4] == string(request.time.year())
+      && drawing.createdAt == request.time;
   }
 
-  function onlyReactionChanged() {
-    return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
-      && request.resource.data.reactions is int
-      && request.resource.data.reactions >= 0;
+  // Only this one number changes, and only by one.
+  function oneMore(field) {
+    return request.resource.data.diff(resource.data).affectedKeys().hasOnly([field])
+      && request.resource.data[field] == resource.data.get(field, 0) + 1;
   }
 }
